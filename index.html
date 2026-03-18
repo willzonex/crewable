@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Crewable — Stop Working For Someone Else's Dream</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f0e8;
+      --surface: #ede8df;
+      --border: #d8d0c0;
+      --dark: #1a1612;
+      --accent: #e84a2f;
+      --accent2: #2d6a4f;
+      --text: #1a1612;
+      --muted: #8a7f72;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 48px;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    nav.scrolled {
+      background: rgba(245, 240, 232, 0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.5px;
+      color: var(--dark);
+    }
+    .logo span { color: var(--accent); }
+    .nav-cta {
+      background: var(--dark);
+      color: var(--bg);
+      border: none;
+      padding: 10px 22px;
+      border-radius: 100px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 14px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .nav-cta:hover { opacity: 0.75; }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      padding-top: 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-left {
+      padding: 80px 48px 80px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 1px solid var(--border);
+    }
+
+    .hero-right {
+      padding: 80px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--dark);
+      color: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-right::before {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(232,74,47,0.2) 0%, transparent 70%);
+      top: -100px; right: -100px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-bottom: 40px;
+      width: fit-content;
+      opacity: 0;
+      animation: fadeUp 0.6s ease 0.1s forwards;
+    }
+    .hero-tag .dot {
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(44px, 5.5vw, 76px);
+      line-height: 1;
+      letter-spacing: -2.5px;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.2s forwards;
+    }
+    h1 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      margin-top: 32px;
+      font-size: 17px;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 420px;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.35s forwards;
+    }
+
+    .hero-form {
+      margin-top: 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 400px;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.5s forwards;
+    }
+    .hero-form input {
+      background: white;
+      border: 1px solid var(--border);
+      padding: 16px 20px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      border-radius: 8px;
+      transition: border-color 0.2s;
+    }
+    .hero-form input::placeholder { color: #bbb; }
+    .hero-form input:focus { border-color: var(--dark); }
+    .hero-form button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 16px 28px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: opacity 0.2s;
+    }
+    .hero-form button:hover { opacity: 0.85; }
+
+    .hero-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.6s forwards;
+    }
+
+    /* RIGHT SIDE — clock pain */
+    .clock-block {
+      position: relative; z-index: 1;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.4s forwards;
+    }
+    .time-display {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(60px, 8vw, 110px);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -4px;
+      color: rgba(245,240,232,0.15);
+      margin-bottom: 32px;
+    }
+    .time-items {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .time-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 20px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 8px;
+    }
+    .time-item-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+    .time-item-text {}
+    .time-item-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      color: rgba(245,240,232,0.9);
+      margin-bottom: 4px;
+    }
+    .time-item-desc {
+      font-size: 13px;
+      color: rgba(245,240,232,0.4);
+      line-height: 1.5;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* DIVIDER STRIP */
+    .strip {
+      background: var(--accent);
+      padding: 18px 48px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .strip-inner {
+      display: inline-flex;
+      gap: 48px;
+      animation: marquee 20s linear infinite;
+    }
+    .strip-item {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: white;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* SOCIAL PROOF */
+    .proof-section {
+      padding: 80px 48px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+    .proof-stat { text-align: center; }
+    .proof-num {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 48px;
+      letter-spacing: -2px;
+      color: var(--dark);
+    }
+    .proof-label { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+    /* WHO THIS IS FOR */
+    .for-section { padding: 120px 48px; }
+    .for-inner { max-width: 1200px; margin: 0 auto; }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(36px, 5vw, 60px);
+      line-height: 1.05;
+      letter-spacing: -2px;
+    }
+
+    .for-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 64px;
+    }
+    .for-card {
+      padding: 40px 36px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: background 0.2s;
+    }
+    .for-card:hover { background: white; }
+    .for-card .emoji { font-size: 32px; margin-bottom: 20px; }
+    .for-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+    .for-card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    /* OFFER */
+    .offer-section {
+      padding: 120px 48px;
+      background: var(--dark);
+      color: var(--bg);
+    }
+    .offer-inner { max-width: 1200px; margin: 0 auto; }
+    .offer-section .section-label { color: var(--accent); }
+
+    .offer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      margin-top: 64px;
+      align-items: start;
+    }
+    .offer-list { display: flex; flex-direction: column; gap: 24px; }
+    .offer-item {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .offer-item:last-child { border-bottom: none; }
+    .offer-check {
+      width: 28px; height: 28px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+    .offer-item h4 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 17px;
+      margin-bottom: 6px;
+      color: rgba(245,240,232,0.9);
+    }
+    .offer-item p { font-size: 14px; color: rgba(245,240,232,0.4); line-height: 1.6; }
+
+    .offer-cta-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 48px 40px;
+      position: sticky;
+      top: 120px;
+    }
+    .offer-cta-box h3 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+    .offer-cta-box p { font-size: 14px; color: rgba(245,240,232,0.5); margin-bottom: 32px; line-height: 1.6; }
+    .offer-form { display: flex; flex-direction: column; gap: 10px; }
+    .offer-form input {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 14px 18px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--bg);
+      outline: none;
+      border-radius: 6px;
+      transition: border-color 0.2s;
+    }
+    .offer-form input::placeholder { color: rgba(245,240,232,0.3); }
+    .offer-form input:focus { border-color: var(--accent); }
+    .offer-form button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 14px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .offer-form button:hover { opacity: 0.85; }
+    .offer-form-note { font-size: 11px; color: rgba(245,240,232,0.3); text-align: center; }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    footer p { font-size: 13px; color: var(--muted); }
+
+    /* SUCCESS */
+    .success { display: none; padding: 14px; text-align: center; color: var(--accent2); font-size: 14px; font-weight: 500; }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      .hero-left { border-right: none; }
+      nav { padding: 16px 24px; }
+      .for-grid { grid-template-columns: 1fr; }
+      .offer-grid { grid-template-columns: 1fr; }
+      .for-section, .offer-section, .proof-section { padding: 80px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="logo">crew<span>able</span></div>
+  <button class="nav-cta" onclick="document.getElementById('offer').scrollIntoView({behavior:'smooth'})">Join Waitlist</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">
+      <span class="dot"></span>
+      Waitlist open — limited spots
+    </div>
+
+    <h1>You work 9–5.<br>You have <em>an idea.</em><br>You're missing<br>the team.</h1>
+
+    <p class="hero-sub">
+      Crewable matches you with developers, designers, and co-founders who are ready to build — so you can finally turn your startup idea into something real.
+    </p>
+
+    <div class="hero-form">
+      <input type="email" id="heroEmail" placeholder="your@email.com" />
+      <button onclick="handleSignup('heroEmail','heroSuccess')">Find My Team — It's Free →</button>
+    </div>
+    <p class="hero-note" id="heroSuccess" style="display:none; color: var(--accent2); font-size: 14px; font-weight: 500; margin-top: 12px;">✓ You're in. We'll be in touch soon.</p>
+    <p class="hero-note">No spam. Just early access when we launch.</p>
+  </div>
+
+  <div class="hero-right">
+    <div class="clock-block">
+      <div class="time-display">09:00</div>
+      <div class="time-items">
+        <div class="time-item">
+          <div class="time-item-icon">💡</div>
+          <div class="time-item-text">
+            <div class="time-item-title">You have the idea</div>
+            <div class="time-item-desc">A real problem. A real solution. You know exactly what to build.</div>
+          </div>
+        </div>
+        <div class="time-item">
+          <div class="time-item-icon">🔍</div>
+          <div class="time-item-text">
+            <div class="time-item-title">You can't find the people</div>
+            <div class="time-item-desc">LinkedIn is corporate. Reddit is chaos. Everyone's talking, nobody's building.</div>
+          </div>
+        </div>
+        <div class="time-item">
+          <div class="time-item-icon">⏳</div>
+          <div class="time-item-text">
+            <div class="time-item-title">The idea dies waiting</div>
+            <div class="time-item-desc">Another year passes. You're still at the same desk. Building someone else's dream.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STRIP -->
+<div class="strip">
+  <div class="strip-inner">
+    <span class="strip-item">Find Your Co-Founder</span>
+    <span class="strip-item">→</span>
+    <span class="strip-item">Match By Skills</span>
+    <span class="strip-item">→</span>
+    <span class="strip-item">Ship Your Idea</span>
+    <span class="strip-item">→</span>
+    <span class="strip-item">Leave The 9–5</span>
+    <span class="strip-item">→</span>
+    <span class="strip-item">Find Your Co-Founder</span>
+    <span class="strip-item">→</span>
+    <span class="strip-item">Match By Skills</span>
+    <span class="strip-item">→</span>
+    <span class="strip-item">Ship Your Idea</span>
+    <span class="strip-item">→</span>
+    <span class="strip-item">Leave The 9–5</span>
+    <span class="strip-item">→</span>
+  </div>
+</div>
+
+<!-- PROOF -->
+<div class="proof-section">
+  <div class="proof-stat">
+    <div class="proof-num">73%</div>
+    <div class="proof-label">of startup ideas never launch<br>because of missing team</div>
+  </div>
+  <div class="proof-stat">
+    <div class="proof-num">6mo</div>
+    <div class="proof-label">average time wasted searching<br>for a co-founder</div>
+  </div>
+  <div class="proof-stat">
+    <div class="proof-num">1 in 3</div>
+    <div class="proof-label">people working 9–5 have<br>a startup idea right now</div>
+  </div>
+  <div class="proof-stat">
+    <div class="proof-num">7 days</div>
+    <div class="proof-label">our goal — from signup<br>to first team match</div>
+  </div>
+</div>
+
+<!-- WHO THIS IS FOR -->
+<section class="for-section">
+  <div class="for-inner">
+    <p class="section-label">Who This Is For</p>
+    <h2>Built for the<br>ones who are <em style="font-style:italic; color:var(--accent)">ready.</em></h2>
+
+    <div class="for-grid">
+      <div class="for-card">
+        <div class="emoji">💼</div>
+        <h3>The 9–5 Dreamer</h3>
+        <p>You have a real idea and real skills. You just don't have a team. You're tired of watching others ship what you thought of first.</p>
+      </div>
+      <div class="for-card">
+        <div class="emoji">⚙️</div>
+        <h3>The Builder Without An Idea</h3>
+        <p>You can code, design, or grow products. You're looking for a smart founder with a strong vision to build something real with.</p>
+      </div>
+      <div class="for-card">
+        <div class="emoji">🚀</div>
+        <h3>The First-Time Founder</h3>
+        <p>You've never done this before. You need someone who complements you — not just technically, but in work style and commitment.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OFFER -->
+<section class="offer-section" id="offer">
+  <div class="offer-inner">
+    <p class="section-label">The Offer</p>
+    <h2 style="color: rgba(245,240,232,0.9)">Stop searching.<br>Start building.</h2>
+
+    <div class="offer-grid">
+      <div class="offer-list">
+        <div class="offer-item">
+          <div class="offer-check">✓</div>
+          <div>
+            <h4>Skill-based matching</h4>
+            <p>We match you on what you actually need — not just job titles. Developer, designer, growth, operations, or a full co-founder.</p>
+          </div>
+        </div>
+        <div class="offer-item">
+          <div class="offer-check">✓</div>
+          <div>
+            <h4>Intent filter</h4>
+            <p>Everyone on Crewable is here to ship. No time-wasters, no talkers. Only people who want to build something real.</p>
+          </div>
+        </div>
+        <div class="offer-item">
+          <div class="offer-check">✓</div>
+          <div>
+            <h4>No cold outreach needed</h4>
+            <p>You post your project. Matched people come to you. No awkward LinkedIn messages, no waiting for replies that never come.</p>
+          </div>
+        </div>
+        <div class="offer-item">
+          <div class="offer-check">✓</div>
+          <div>
+            <h4>Free to start</h4>
+            <p>Early access is completely free. We're building this with the first 500 users — and you'll shape what it becomes.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="offer-cta-box">
+        <h3>Get Early Access</h3>
+        <p>Join the waitlist. Be first when we launch. We'll match you personally with the first wave of builders.</p>
+        <div class="offer-form">
+          <input type="email" id="ctaEmail" placeholder="your@email.com" />
+          <button onclick="handleSignup('ctaEmail','ctaSuccess')">Join the Waitlist →</button>
+          <p class="offer-form-note">Free. No spam. Unsubscribe anytime.</p>
+        </div>
+        <p class="success" id="ctaSuccess">✓ You're on the list. Talk soon.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="logo">crew<span>able</span></div>
+  <p>© 2026 Crewable. For builders who are done waiting.</p>
+</footer>
+
+<script>
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  async function handleSignup(inputId, successId) {
+    const input = document.getElementById(inputId);
+    const success = document.getElementById(successId);
+    const email = input.value.trim();
+    if (!email || !email.includes('@')) {
+      input.style.borderColor = '#e84a2f';
+      setTimeout(() => input.style.borderColor = '', 1500);
+      return;
+    }
+    try {
+      const res = await fetch('https://formspree.io/f/mvzwdpyv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      if (res.ok) {
+        input.parentElement.style.display = 'none';
+        success.style.display = 'block';
+      } else {
+        alert('Something went wrong. Try again.');
+      }
+    } catch(e) {
+      alert('Something went wrong. Try again.');
+    }
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.for-card, .offer-item, .proof-stat').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(16px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
